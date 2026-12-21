@@ -1132,11 +1132,15 @@ def enter_battle_mode():
 
 
 def commit_choose_card():
+    # 给最后一张起手牌点击动画留 0.35s 落位缓冲，避免「确认」按钮点击被吞导致换牌重试。
+    time.sleep(0.35)
     rand_sleep(OPERATE_INTERVAL)
     left_click(960, 850)
 
 
 def end_turn():
+    # 给上一张出牌/抽牌尾帧动画留 0.25s 落位缓冲，压低右侧「结束回合」按钮点击被吞重试率。
+    time.sleep(0.25)
     _click_battle_box(END_TURN_BOX, (1560, 500))
 
 

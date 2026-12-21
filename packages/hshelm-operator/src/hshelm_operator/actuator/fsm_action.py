@@ -3437,10 +3437,35 @@ def MainMenuAction():
 
     from hshelm_operator.actuator import battle_entry
 
+    entered_game_via_log = False
+    last_log_probe = [0.0]
+
+    def _should_abort_main_menu() -> bool:
+        nonlocal entered_game_via_log
+        if quitting_flag or stop_after_current_game:
+            return True
+        now = time.monotonic()
+        if now - last_log_probe[0] >= 1.0:
+            last_log_probe[0] = now
+            try:
+                update_log_state()
+                if log_state.game_entity_id != 0 and not log_state.is_end:
+                    entered_game_via_log = True
+                    return True
+            except Exception:
+                pass
+        return False
+
     result = battle_entry.enter_battle(
         click_start=False,
-        should_abort=lambda: bool(quitting_flag or stop_after_current_game),
+        should_abort=_should_abort_main_menu,
         logger=lambda text: sys_print(f"[SYS] {text}"))
+    if entered_game_via_log:
+        if log_state.game_num_turns_in_play > 0:
+            info_print("[SYS] 主界面等待期间检测到 Power.log 已进入对局，立即接管战斗。")
+            return FSM_BATTLING
+        info_print("[SYS] 主界面等待期间检测到 Power.log 已进入换牌阶段，立即接管换牌。")
+        return FSM_CHOOSING_CARD
     if result.get("ok"):
         _start_milestone("已点「传统对战」并认出选套牌界面")
         return FSM_CHOOSING_HERO
