@@ -597,8 +597,16 @@ def hearthstone_action_session(skip_park: bool = False):
     token = _ACTION_SESSION_DEPTH.set(depth + 1)
     cancelled = False
     try:
-        if depth == 0 and _IS_MACOS:
-            _ensure_macos_canvas_focused()
+        if depth == 0:
+            if _IS_MACOS:
+                _ensure_macos_canvas_focused()
+            elif not _is_hearthstone_foreground():
+                try:
+                    from hshelm_operator.viewport.get_screen import focus_hearthstone_if_present
+                    if focus_hearthstone_if_present():
+                        time.sleep(0.15)
+                except Exception:
+                    pass
         yield
     except ActionCancelled:
         cancelled = True
@@ -1300,6 +1308,22 @@ def send_greeting_emote():
         rand_sleep(0.15)
         return
     emoj(0)
+
+
+def send_well_played_emote():
+    """斩杀对手时发送一次「打得不错」表情（AutoHS emoj(1)：右键我方英雄 -> 左中气泡 (800, 780)）。"""
+    cfg = _humanization_cfg()
+    if cfg is not None and cfg.enabled:
+        active_map = _display_mapping()
+        rt, _ = get_humanization_runtime()
+        hx, hy = sample_point_in_box(MY_HERO_BOX, rt.rng, cfg.click)
+        sx, sy = _to_screen(hx, hy, active_map)
+        click_button(sx, sy, Button.right, True, humanized=True, mapping=active_map, cfg=cfg)
+        rand_sleep(0.38)
+        _left_click_box(Rect(760, 762, 840, 798), mapping=active_map)
+        rand_sleep(0.15)
+        return
+    emoj(1)
 
 
 def hero_power_point(slot="primary"):

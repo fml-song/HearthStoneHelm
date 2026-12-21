@@ -25,7 +25,8 @@ contextBridge.exposeInMainWorld('hsDesktop', isOverlay ? {
     ipcRenderer.send('hs:match-ready');
     return () => ipcRenderer.removeListener('hs:match-data', handler);
   },
-  overlayLayout: (height, stopRect) => ipcRenderer.send('hs:match-layout', height, stopRect),
+  overlayLayout: (height, stopRect, viewportWidth) =>
+    ipcRenderer.send('hs:match-layout', height, stopRect, viewportWidth),
   forceStopBackend: () => ipcRenderer.invoke('hs:force-stop-backend'),
 } : {
   isElectron: true,

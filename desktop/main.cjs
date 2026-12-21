@@ -1749,7 +1749,12 @@ function createWindowsTray() {
   if (!IS_WIN || appTray) return;
   try {
     const iconPath = path.join(__dirname, 'logo.png');
-    const trayImg = nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 });
+    const logo = nativeImage.createFromPath(iconPath);
+    const { width, height } = logo.getSize();
+    // Remove most of the logo's transparent border and keep enough detail for scaled Windows trays.
+    const inset = Math.round(Math.min(width, height) * 0.09);
+    const trayImg = logo.crop({ x: inset, y: inset, width: width - 2 * inset, height: height - 2 * inset })
+      .resize({ width: 32, height: 32 });
     appTray = new Tray(trayImg);
     appTray.setToolTip('炉石星舵 · HearthStoneHelm');
     refreshWindowsTrayMenu();
